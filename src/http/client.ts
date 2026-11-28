@@ -2,6 +2,7 @@
 import axios from "axios";
 import type { AuthResponse, LoginCredentials, User } from "@/types";
 import { useAuthStore } from "@/store";
+import { AUTH_SERVICE } from "./api";
 
 const API_BASE_URL =
   import.meta.env.VITE_BACKEND_API_URL ||
@@ -42,7 +43,7 @@ const refreshToken = async () => {
   if (!refreshPromise) {
     refreshPromise = axios
       .post(
-        `${API_BASE_URL}/auth/refresh`,
+        `${API_BASE_URL}${AUTH_SERVICE}/auth/refresh`,
         {},
         {
           withCredentials: true,
