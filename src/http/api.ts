@@ -1,6 +1,4 @@
-
-
-//Auth service
+// Auth & Catalog service endpoints
 
 import { api } from "./client";
 import type {
@@ -10,17 +8,19 @@ import type {
   CreateUserData,
   PaginatedUsersResponse,
   ListUsersParams,
+  Category,
+  Product,
+  PaginatedProductsResponse,
+  ListProductsParams,
 } from "@/types";
 
-export const AUTH_SERVICE = '/api/auth';
-export const CATALOG_SERVICE = '/api/catalog';
-
+export const AUTH_SERVICE = "/api/auth";
+export const CATALOG_SERVICE = "/api/catalog";
 
 export const login = (Credential: Credentials) =>
   api.post<AuthResponse>(`${AUTH_SERVICE}/auth/login`, Credential);
 
-export const self = () =>
-  api.get<User>(`${AUTH_SERVICE}/auth/self`);
+export const self = () => api.get<User>(`${AUTH_SERVICE}/auth/self`);
 
 export const logout = () =>
   api.post<{ message: string }>(`${AUTH_SERVICE}/auth/logout`);
@@ -31,5 +31,32 @@ export const getUsers = (params?: ListUsersParams) =>
 export const createUser = (userData: CreateUserData) =>
   api.post<{ id: number }>(`${AUTH_SERVICE}/users`, userData);
 
+export const getCategories = () =>
+  api.get<Category[]>(`${CATALOG_SERVICE}/categories`);
+
+export const getProducts = (params?: ListProductsParams) =>
+  api.get<PaginatedProductsResponse>(`${CATALOG_SERVICE}/products`, {
+    params,
+  });
+
+export const getProduct = (productId: string) =>
+  api.get<Product>(`${CATALOG_SERVICE}/products/${productId}`);
+
+export const createProduct = (formData: FormData) =>
+  api.post<{ id: string }>(`${CATALOG_SERVICE}/products`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+export const updateProduct = (productId: string, formData: FormData) =>
+  api.put<{ id: string }>(
+    `${CATALOG_SERVICE}/products/${productId}`,
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    }
+  );
+
+export const deleteProduct = (productId: string) =>
+  api.delete<{ id: string }>(`${CATALOG_SERVICE}/products/${productId}`);
 
 export const loginRequest = login;

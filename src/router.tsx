@@ -3,6 +3,7 @@ import HomePage from "./pages/HomePage";
 import Loginpage from "./pages/login/login";
 import SectionPlaceholder from "./pages/SectionPlaceholder";
 import Users from "./pages/users/Users";
+import Products from "./pages/products/Products";
 import Dashboard from "./layouts/Dashboard";
 import NonAuth from "./layouts/NonAuth";
 import Root from "./layouts/Root";
@@ -41,10 +42,7 @@ export const router = createBrowserRouter([
           {
             path: "products",
             element: (
-              <SectionPlaceholder
-                title="Products"
-                description="Manage paint shades, finishes, pack sizes, and pricing."
-              />
+              <Products />
             ),
           },
           {

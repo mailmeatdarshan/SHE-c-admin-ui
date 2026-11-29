@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Users as UsersIcon,
   UserPlus,
-  Search,
   RefreshCw,
   ShieldCheck,
   Briefcase,
@@ -18,13 +17,8 @@ import {
   User as UserIcon,
   Lock,
   CheckCircle2,
-  SlidersHorizontal,
   Eye,
   EyeOff,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
 } from "lucide-react";
 import { getUsers, createUser } from "@/http/api";
 import type { User, CreateUserData, PaginatedUsersResponse } from "@/types";
@@ -33,20 +27,8 @@ import {
   TablePaginationLoader,
   FullScreenLoader,
 } from "@/components/common/LoadingSpinner";
-
-// Helper to generate pagination page numbers with smart ellipsis
-const getPageNumbers = (current: number, total: number): (number | string)[] => {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-  if (current <= 4) {
-    return [1, 2, 3, 4, 5, "...", total];
-  }
-  if (current >= total - 3) {
-    return [1, "...", total - 4, total - 3, total - 2, total - 1, total];
-  }
-  return [1, "...", current - 1, current, current + 1, "...", total];
-};
+import { Pagination } from "@/components/common/Pagination";
+import UsersFilter from "./UsersFilter";
 
 // Fallback demo users for demonstration if backend is starting or offline
 const DEMO_FALLBACK_USERS: User[] = [
@@ -527,65 +509,18 @@ const Users = () => {
       {/* Main Table Container */}
       <div className="rounded-2xl border border-border/80 bg-white shadow-sm overflow-hidden">
         {/* Table Toolbar */}
-        <div className="p-4 border-b border-border/80 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-muted/10">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, email, or user ID..."
-              className="w-full h-9 pl-9 pr-8 rounded-xl bg-white border border-border/80 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15 transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="Clear Search"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Role Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-            <span className="text-[11px] font-semibold text-muted-foreground mr-1 hidden sm:inline flex items-center gap-1">
-              <SlidersHorizontal className="size-3" />
-              Role:
-            </span>
-            {[
-              { id: "all", label: "All Roles", count: totalCount },
-              { id: "admin", label: "Admins", count: adminCount },
-              { id: "manager", label: "Managers", count: managerCount },
-              { id: "customer", label: "Dealers", count: customerCount },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSelectedRole(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  selectedRole === tab.id
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                    : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                    selectedRole === tab.id
-                      ? "bg-white/20 text-white"
-                      : "bg-border text-muted-foreground"
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <UsersFilter
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedRole={selectedRole}
+          onRoleChange={setSelectedRole}
+          counts={{
+            all: totalCount,
+            admin: adminCount,
+            manager: managerCount,
+            customer: customerCount,
+          }}
+        />
 
         {/* Top Progress Bar during page fetching */}
         <div className="h-0.5 w-full bg-transparent overflow-hidden relative">
@@ -803,135 +738,15 @@ const Users = () => {
           </div>
 
         {/* Table Pagination & Footer */}
-        <div className="px-4 sm:px-6 py-3.5 border-t border-border/80 bg-muted/10 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
-          {/* Left: Summary & Per Page Selector */}
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="text-muted-foreground">
-              {totalUsersCount === 0 ? (
-                <span>No users found</span>
-              ) : (
-                <span>
-                  Showing{" "}
-                  <strong className="font-semibold text-foreground">
-                    {(currentPage - 1) * perPage + 1}
-                  </strong>
-                  {" "}&ndash;{" "}
-                  <strong className="font-semibold text-foreground">
-                    {Math.min(currentPage * perPage, totalUsersCount)}
-                  </strong>
-                  {" "}of{" "}
-                  <strong className="font-semibold text-foreground">
-                    {totalUsersCount}
-                  </strong>{" "}
-                  users
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 pl-3 border-l border-border/80">
-              <span className="text-muted-foreground text-xs">Per page:</span>
-              <select
-                aria-label="Rows per page"
-                value={perPage}
-                onChange={(e) => setPerPage(Number(e.target.value))}
-                className="h-7.5 px-2 rounded-lg border border-border/80 bg-white text-xs font-medium text-foreground hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-              >
-                <option value={5}>5</option>
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Right: Page Navigation Controls */}
-          <div className="flex items-center gap-1.5 self-center md:self-auto">
-            {/* First Page */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage(1)}
-              disabled={currentPage <= 1 || isFetching}
-              className="size-8 inline-flex items-center justify-center rounded-lg border border-border/80 bg-white text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
-              title="First Page"
-              aria-label="First Page"
-            >
-              <ChevronsLeft className="size-4" />
-            </button>
-
-            {/* Previous Page */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage <= 1 || isFetching}
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border/80 bg-white text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
-              title="Previous Page"
-              aria-label="Previous Page"
-            >
-              <ChevronLeft className="size-4" />
-              <span className="hidden sm:inline">Prev</span>
-            </button>
-
-            {/* Page Number Pills */}
-            <div className="flex items-center gap-1">
-              {getPageNumbers(currentPage, totalPages).map((p, idx) => {
-                if (typeof p === "string") {
-                  return (
-                    <span
-                      key={`ellipsis-${idx}`}
-                      className="px-1.5 py-1 text-xs text-muted-foreground select-none"
-                    >
-                      &hellip;
-                    </span>
-                  );
-                }
-
-                const isActive = p === currentPage;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setCurrentPage(p)}
-                    disabled={isFetching}
-                    className={`size-8 inline-flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs shadow-primary/25"
-                        : "border border-border/80 bg-white text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={`Page ${p}`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Next Page */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage >= totalPages || isFetching}
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border/80 bg-white text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
-              title="Next Page"
-              aria-label="Next Page"
-            >
-              <span className="hidden sm:inline">Next</span>
-              <ChevronRight className="size-4" />
-            </button>
-
-            {/* Last Page */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage(totalPages)}
-              disabled={currentPage >= totalPages || isFetching}
-              className="size-8 inline-flex items-center justify-center rounded-lg border border-border/80 bg-white text-muted-foreground hover:text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-2xs"
-              title="Last Page"
-              aria-label="Last Page"
-            >
-              <ChevronsRight className="size-4" />
-            </button>
-          </div>
-        </div>
+        <Pagination
+          currentPage={currentPage}
+          perPage={perPage}
+          totalCount={totalUsersCount}
+          isFetching={isFetching}
+          itemLabel="users"
+          onPageChange={setCurrentPage}
+          onPerPageChange={setPerPage}
+        />
       </div>
 
       {/* Right-Side Slide-Over Drawer for Adding Users */}
