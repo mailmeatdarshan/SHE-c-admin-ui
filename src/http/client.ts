@@ -65,8 +65,8 @@ api.interceptors.response.use(
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._isRetry &&
-      originalRequest.url !== "/auth/login" &&
-      originalRequest.url !== "/auth/refresh"
+      originalRequest.url !== `${AUTH_SERVICE}/auth/login` &&
+      originalRequest.url !== `${AUTH_SERVICE}/auth/refresh`
     ) {
       try {
         originalRequest._isRetry = true;
