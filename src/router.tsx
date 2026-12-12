@@ -4,6 +4,8 @@ import Loginpage from "./pages/login/login";
 import SectionPlaceholder from "./pages/SectionPlaceholder";
 import Users from "./pages/users/Users";
 import Products from "./pages/products/Products";
+import Orders from "./pages/orders/Orders";
+import SingleOrder from "./pages/orders/SingleOrder";
 import Dashboard from "./layouts/Dashboard";
 import NonAuth from "./layouts/NonAuth";
 import Root from "./layouts/Root";
@@ -32,12 +34,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "orders",
-            element: (
-              <SectionPlaceholder
-                title="Orders"
-                description="Track, fulfill, and manage incoming paint orders."
-              />
-            ),
+            element: <Orders />,
+          },
+          {
+            path: "orders/:orderId",
+            element: <SingleOrder />,
           },
           {
             path: "products",

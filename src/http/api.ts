@@ -12,10 +12,16 @@ import type {
   Product,
   PaginatedProductsResponse,
   ListProductsParams,
+  ListOrdersParams,
+  PaginatedOrdersResponse,
+  GetSingleOrderResponse,
+  ChangeOrderStatusResponse,
+  OrderStatus,
 } from "@/types";
 
 export const AUTH_SERVICE = "/api/auth";
 export const CATALOG_SERVICE = "/api/catalog";
+export const ORDER_SERVICE = "/api/order";
 
 export const login = (Credential: Credentials) =>
   api.post<AuthResponse>(`${AUTH_SERVICE}/auth/login`, Credential);
@@ -58,5 +64,26 @@ export const updateProduct = (productId: string, formData: FormData) =>
 
 export const deleteProduct = (productId: string) =>
   api.delete<{ id: string }>(`${CATALOG_SERVICE}/products/${productId}`);
+
+// Order service
+export const getOrders = (params?: ListOrdersParams) =>
+  api.get<PaginatedOrdersResponse>(`${ORDER_SERVICE}/orders`, { params });
+
+export const getSingleOrder = (orderId: string, fields?: string) =>
+  api.get<GetSingleOrderResponse>(
+    `${ORDER_SERVICE}/orders/${encodeURIComponent(orderId)}`,
+    {
+      params: fields ? { fields } : undefined,
+    }
+  );
+
+export const changeOrderStatus = (
+  orderId: string,
+  data: { status: OrderStatus }
+) =>
+  api.patch<ChangeOrderStatusResponse>(
+    `${ORDER_SERVICE}/orders/change-status/${encodeURIComponent(orderId)}`,
+    data
+  );
 
 export const loginRequest = login;

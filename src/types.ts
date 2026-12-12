@@ -116,3 +116,88 @@ export interface ApiErrorResponse {
   message: string;
   statusCode?: number;
 }
+
+export type OrderStatus =
+  | "received"
+  | "confirmed"
+  | "prepared"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled";
+
+export type PaymentStatus = "pending" | "paid" | "failed";
+
+export type PaymentMode =
+  | "card"
+  | "shop_pay"
+  | "apple_pay"
+  | "paypal"
+  | "afterpay"
+  | "cod";
+
+export type ShippingMethod = "standard" | "express";
+
+export interface OrderCartItem {
+  productId: string;
+  name: string;
+  packSize?: string;
+  image?: string;
+  price: number;
+  quantity: number;
+}
+
+export interface OrderCustomer {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  addresses?: Array<{ text: string; isDefault: boolean }>;
+}
+
+export interface Order {
+  _id: string;
+  customerId: OrderCustomer | string | null;
+  userId: string;
+  cart: OrderCartItem[];
+  address: string;
+  comment?: string;
+  paymentMode: PaymentMode;
+  shippingMethod: ShippingMethod;
+  couponCode?: string;
+  subtotal: number;
+  discountTotal: number;
+  deliveryCharges: number;
+  taxes: number;
+  total: number;
+  paymentStatus: PaymentStatus;
+  paymentId?: string | null;
+  paymentTransactionId?: string | null;
+  orderStatus: OrderStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ListOrdersParams {
+  page?: number;
+  limit?: number;
+  orderStatus?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+}
+
+export interface PaginatedOrdersResponse {
+  success: boolean;
+  orders: Order[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface GetSingleOrderResponse {
+  success: boolean;
+  order: Order;
+}
+
+export interface ChangeOrderStatusResponse {
+  success: boolean;
+  order: Order;
+}
