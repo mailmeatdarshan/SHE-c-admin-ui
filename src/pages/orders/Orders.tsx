@@ -1,8 +1,9 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Bell,
   CheckCircle2,
   Clock,
   Eye,
@@ -11,6 +12,7 @@ import {
   RefreshCw,
   RotateCcw,
   ShoppingBag,
+  X,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/common/Breadcrumb";
 import {
@@ -20,6 +22,11 @@ import {
 import { Pagination } from "@/components/common/Pagination";
 import { usePermission } from "@/hooks/usePermission";
 import { getOrders } from "@/http/api";
+import {
+  connectAdminSocket,
+  socket,
+  type OrderKafkaEvent,
+} from "@/lib/socket";
 import { useAuthStore } from "@/store";
 import type { OrderStatus, PaymentStatus } from "@/types";
 import {
@@ -35,7 +42,14 @@ import {
 const Orders = () => {
   const { user: currentUser } = useAuthStore();
   const { isAllowed } = usePermission();
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [liveNotice, setLiveNotice] = useState<{
+    orderId: string;
+    title: string;
+    subtitle: string;
+  } | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const perPage = Math.min(
@@ -74,6 +88,62 @@ const Orders = () => {
   );
 
   const canManageOrders = isAllowed(currentUser);
+
+  useEffect(() => {
+    if (!canManageOrders) return;
+
+    connectAdminSocket();
+
+    const handleOrderUpdate = (event: OrderKafkaEvent) => {
+      const orderId = typeof event.data?._id === "string" ? event.data._id : "";
+      const isNewCodOrder =
+        event.event_type === "ORDER_CREATE" &&
+        event.data?.paymentMode === "cod";
+      const isNewPaidOrder =
+        event.event_type === "PAYMENT_STATUS_UPDATE" &&
+        event.data?.paymentStatus === "paid";
+
+      if (isNewCodOrder || isNewPaidOrder) {
+        const totalText =
+          typeof event.data?.total === "number"
+            ? ` · ${formatInr(event.data.total)}`
+            : "";
+        setLiveNotice({
+          orderId,
+          title: isNewCodOrder
+            ? "New Pay-on-Delivery order received"
+            : "New paid online order received",
+          subtitle: `Order #${orderId ? orderId.slice(-8) : "updated"}${totalText}`,
+        });
+
+        if (noticeTimerRef.current) {
+          clearTimeout(noticeTimerRef.current);
+        }
+        noticeTimerRef.current = setTimeout(() => {
+          setLiveNotice(null);
+        }, 8000);
+      }
+
+      if (
+        isNewCodOrder ||
+        isNewPaidOrder ||
+        event.event_type === "ORDER_STATUS_UPDATE" ||
+        event.event_type === "PAYMENT_STATUS_UPDATE"
+      ) {
+        void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      }
+    };
+
+    socket.on("order-update", handleOrderUpdate);
+
+    return () => {
+      socket.off("order-update", handleOrderUpdate);
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+        noticeTimerRef.current = null;
+      }
+    };
+  }, [canManageOrders, queryClient]);
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: [
@@ -160,6 +230,43 @@ const Orders = () => {
           <span>Refresh</span>
         </button>
       </div>
+
+      {liveNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-950 flex flex-wrap items-center justify-between gap-3 shadow-xs"
+        >
+          <div className="flex items-center gap-3 text-xs">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-600 text-white shrink-0">
+              <Bell className="size-4" />
+            </div>
+            <div>
+              <p className="font-bold">{liveNotice.title}</p>
+              <p className="text-emerald-800 mt-0.5">{liveNotice.subtitle}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {liveNotice.orderId && (
+              <Link
+                to={`/orders/${encodeURIComponent(liveNotice.orderId)}`}
+                className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+              >
+                View Order
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setLiveNotice(null)}
+              aria-label="Dismiss notification"
+              className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {isError && (
         <div className="p-4 rounded-2xl border border-amber-200 bg-amber-50/70 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -22,6 +22,11 @@ import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { FullScreenLoader } from "@/components/common/LoadingSpinner";
 import { usePermission } from "@/hooks/usePermission";
 import { changeOrderStatus, getSingleOrder } from "@/http/api";
+import {
+  connectAdminSocket,
+  socket,
+  type OrderKafkaEvent,
+} from "@/lib/socket";
 import { useAuthStore } from "@/store";
 import type { OrderCartItem, OrderStatus } from "@/types";
 import {
@@ -101,6 +106,23 @@ const SingleOrder = () => {
   const [statusError, setStatusError] = useState<string | null>(null);
 
   const canManageOrders = isAllowed(currentUser);
+
+  useEffect(() => {
+    if (!canManageOrders || !orderId) return;
+
+    connectAdminSocket();
+
+    const handleOrderUpdate = (event: OrderKafkaEvent) => {
+      if (event.data?._id === orderId) {
+        void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      }
+    };
+
+    socket.on("order-update", handleOrderUpdate);
+    return () => {
+      socket.off("order-update", handleOrderUpdate);
+    };
+  }, [canManageOrders, orderId, queryClient]);
 
   const {
     data: order,

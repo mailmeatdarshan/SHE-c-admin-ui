@@ -3,6 +3,7 @@ import { useNavigate, Outlet } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store";
 import { logout } from "@/http/api";
+import { disconnectAdminSocket } from "@/lib/socket";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import { FullScreenLoader } from "@/components/common/LoadingSpinner";
@@ -17,10 +18,12 @@ const Dashboard = () => {
     mutationKey: ["logout"],
     mutationFn: logout,
     onSuccess: () => {
+      disconnectAdminSocket();
       logoutFromStore();
       queryClient.removeQueries({ queryKey: ["self"] });
     },
     onError: () => {
+      disconnectAdminSocket();
       logoutFromStore();
       queryClient.removeQueries({ queryKey: ["self"] });
     },
