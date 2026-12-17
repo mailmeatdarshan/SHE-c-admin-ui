@@ -21,30 +21,6 @@ interface NotificationItem {
   unread: boolean;
 }
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 1,
-    title: "New dealer order #SHE-1048",
-    subtitle: "Sharma Paints ordered 40L Opus Emerald",
-    time: "4m ago",
-    unread: true,
-  },
-  {
-    id: 2,
-    title: "Low inventory alert",
-    subtitle: "Sun Amber (SHE-204) is below threshold",
-    time: "32m ago",
-    unread: true,
-  },
-  {
-    id: 3,
-    title: "Invoice settled",
-    subtitle: "Patel Hardware paid ₹48,500",
-    time: "2h ago",
-    unread: false,
-  },
-];
-
 interface TopbarProps {
   user: User;
   isSidebarOpen: boolean;
@@ -62,9 +38,7 @@ const Topbar = ({
 }: TopbarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -276,31 +250,37 @@ const Topbar = ({
                 )}
               </div>
               <div className="divide-y divide-border/60 max-h-72 overflow-y-auto">
-                {notifications.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`px-4 py-3 hover:bg-muted/40 transition-colors flex items-start gap-3 ${
-                      item.unread ? "bg-primary/[0.03]" : ""
-                    }`}
-                  >
-                    <span
-                      className={`mt-1.5 size-2 rounded-full shrink-0 ${
-                        item.unread ? "bg-primary" : "bg-muted-foreground/30"
-                      }`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-foreground truncate">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        {item.subtitle}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground/70 mt-1">
-                        {item.time}
-                      </p>
-                    </div>
+                {notifications.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-xs text-muted-foreground">
+                    No notifications yet.
                   </div>
-                ))}
+                ) : (
+                  notifications.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`px-4 py-3 hover:bg-muted/40 transition-colors flex items-start gap-3 ${
+                        item.unread ? "bg-primary/[0.03]" : ""
+                      }`}
+                    >
+                      <span
+                        className={`mt-1.5 size-2 rounded-full shrink-0 ${
+                          item.unread ? "bg-primary" : "bg-muted-foreground/30"
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-foreground truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          {item.subtitle}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground/70 mt-1">
+                          {item.time}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

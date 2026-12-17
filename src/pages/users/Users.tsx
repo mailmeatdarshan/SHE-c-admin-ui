@@ -31,58 +31,6 @@ import {
 import { Pagination } from "@/components/common/Pagination";
 import UsersFilter from "./UsersFilter";
 
-// Fallback demo users for demonstration if backend is starting or offline
-const DEMO_FALLBACK_USERS: User[] = [
-  {
-    id: 1,
-    firstname: "Darshan",
-    lastname: "Dubey",
-    email: "darshan@shepaints.com",
-    role: "admin",
-    createdAt: "2026-01-15T09:30:00Z",
-  },
-  {
-    id: 2,
-    firstname: "Vikram",
-    lastname: "Sharma",
-    email: "vikram.sharma@delhibranch.she.space",
-    role: "manager",
-    createdAt: "2026-02-10T11:20:00Z",
-  },
-  {
-    id: 3,
-    firstname: "Rajesh",
-    lastname: "Agarwal",
-    email: "rajesh.paints@jaipurdealers.in",
-    role: "customer",
-    createdAt: "2026-02-18T14:45:00Z",
-  },
-  {
-    id: 4,
-    firstname: "Neha",
-    lastname: "Verma",
-    email: "neha.verma@mumbaibranch.she.space",
-    role: "manager",
-    createdAt: "2026-03-01T16:10:00Z",
-  },
-  {
-    id: 5,
-    firstname: "Amit",
-    lastname: "Patel",
-    email: "amit.coatings@gujaratdealers.in",
-    role: "customer",
-    createdAt: "2026-03-12T10:05:00Z",
-  },
-  {
-    id: 6,
-    firstname: "Pooja",
-    lastname: "Iyer",
-    email: "pooja.iyer@shepaints.com",
-    role: "admin",
-    createdAt: "2026-03-20T12:00:00Z",
-  },
-];
-
 const Users = () => {
   const { user: currentUser } = useAuthStore();
   const queryClient = useQueryClient();
@@ -129,7 +77,6 @@ const Users = () => {
   });
 
   // State
-  const [useDemoFallback, setUseDemoFallback] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState<string>("all");
   const [copiedEmailId, setCopiedEmailId] = useState<number | string | null>(null);
@@ -194,16 +141,6 @@ const Users = () => {
 
   // Normalize Users List and Pagination Totals
   const { usersList, totalUsersCount } = useMemo(() => {
-    if (useDemoFallback) {
-      const total = DEMO_FALLBACK_USERS.length;
-      const start = (currentPage - 1) * perPage;
-      const data = DEMO_FALLBACK_USERS.slice(start, start + perPage);
-      return {
-        usersList: data,
-        totalUsersCount: total,
-      };
-    }
-
     if (!fetchedUsers) {
       return {
         usersList: [] as User[],
@@ -237,7 +174,7 @@ const Users = () => {
       usersList: [] as User[],
       totalUsersCount: 0,
     };
-  }, [fetchedUsers, useDemoFallback, currentPage, perPage]);
+  }, [fetchedUsers]);
 
   const totalPages = Math.max(1, Math.ceil(totalUsersCount / perPage));
 
@@ -371,8 +308,8 @@ const Users = () => {
         </div>
       </div>
 
-      {/* Backend Connection Warning Banner (if error or empty) */}
-      {isError && !useDemoFallback && (
+      {/* Backend Connection Warning Banner */}
+      {isError && (
         <div className="p-4 rounded-2xl border border-amber-200 bg-amber-50/70 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <AlertCircle className="size-5 text-amber-600 shrink-0 mt-0.5" />
@@ -381,7 +318,7 @@ const Users = () => {
                 Unable to load users from backend API
               </p>
               <p className="text-amber-800/90 mt-0.5">
-                {(error as Error)?.message || "Network error on http://localhost:5001/users"}. Make sure the Auth Service is running.
+                {extractApiErrorMessage(error, "Unable to reach the authentication service.")}
               </p>
             </div>
           </div>
@@ -393,33 +330,7 @@ const Users = () => {
             >
               Retry
             </button>
-            <button
-              type="button"
-              onClick={() => setUseDemoFallback(true)}
-              className="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 cursor-pointer"
-            >
-              View Sample Demo Users
-            </button>
           </div>
-        </div>
-      )}
-
-      {/* Demo Mode Notice */}
-      {useDemoFallback && (
-        <div className="px-4 py-2.5 rounded-xl border border-primary/20 bg-primary/5 text-primary text-xs flex items-center justify-between">
-          <span className="font-medium">
-            Currently previewing sample demo team members.
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setUseDemoFallback(false);
-              refetch();
-            }}
-            className="underline font-semibold hover:text-primary/80 cursor-pointer"
-          >
-            Switch to Live API
-          </button>
         </div>
       )}
 
