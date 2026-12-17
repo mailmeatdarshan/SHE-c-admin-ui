@@ -367,6 +367,11 @@ const ProductFormPanel = ({
                   </option>
                 ))}
               </select>
+              {categories.length === 0 && (
+                <p className="text-[11px] text-amber-700 mt-1">
+                  No categories found yet. Create a category first before adding products.
+                </p>
+              )}
             </div>
           </div>
 

@@ -9,6 +9,7 @@ import type {
   PaginatedUsersResponse,
   ListUsersParams,
   Category,
+  CreateCategoryData,
   Product,
   PaginatedProductsResponse,
   ListProductsParams,
@@ -39,6 +40,9 @@ export const createUser = (userData: CreateUserData) =>
 
 export const getCategories = () =>
   api.get<Category[]>(`${CATALOG_SERVICE}/categories`);
+
+export const createCategory = (categoryData: CreateCategoryData) =>
+  api.post<{ id: string }>(`${CATALOG_SERVICE}/categories`, categoryData);
 
 export const getProducts = (params?: ListProductsParams) =>
   api.get<PaginatedProductsResponse>(`${CATALOG_SERVICE}/products`, {

@@ -39,9 +39,17 @@ export interface ListUsersParams {
   perPage?: number;
 }
 
+export type CategoryAttributeWidgetType =
+  | "switch"
+  | "dropdown"
+  | "text_input"
+  | "number_input"
+  | "radio_group"
+  | "checkbox_group";
+
 export interface CategoryAttribute {
   name: string;
-  widgetType: string;
+  widgetType: CategoryAttributeWidgetType;
   defaultValue: string | number | boolean | string[];
   availableOptions?: string[];
   unit?: string;
@@ -61,6 +69,13 @@ export interface Category {
   attributes: CategoryAttribute[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface CreateCategoryData {
+  name: string;
+  description?: string;
+  priceConfiguration: Record<string, CategoryPriceConfigItem>;
+  attributes: CategoryAttribute[];
 }
 
 export interface ProductPriceConfigItem {
