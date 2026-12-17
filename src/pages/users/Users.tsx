@@ -23,6 +23,7 @@ import {
 import { getUsers, createUser } from "@/http/api";
 import type { User, CreateUserData, PaginatedUsersResponse } from "@/types";
 import { useAuthStore } from "@/store";
+import { extractApiErrorMessage } from "@/lib/utils";
 import {
   TablePaginationLoader,
   FullScreenLoader,
@@ -186,16 +187,7 @@ const Users = () => {
       }, 1200);
     },
     onError: (err: unknown) => {
-      const axiosError = err as {
-        response?: { data?: { errors?: Array<{ msg: string }>; message?: string } };
-        message?: string;
-      };
-      const message =
-        axiosError.response?.data?.errors?.[0]?.msg ||
-        axiosError.response?.data?.message ||
-        axiosError.message ||
-        "Failed to create user";
-      setFormError(message);
+      setFormError(extractApiErrorMessage(err, "Failed to create user"));
       setFormSuccess(null);
     },
   });

@@ -22,6 +22,7 @@ import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { FullScreenLoader } from "@/components/common/LoadingSpinner";
 import { usePermission } from "@/hooks/usePermission";
 import { changeOrderStatus, getSingleOrder } from "@/http/api";
+import { extractApiErrorMessage } from "@/lib/utils";
 import {
   connectAdminSocket,
   socket,
@@ -160,9 +161,10 @@ const SingleOrder = () => {
     onError: (err) => {
       setStatusFeedback(null);
       setStatusError(
-        err instanceof Error
-          ? err.message
-          : "Unable to update order status. Please try again."
+        extractApiErrorMessage(
+          err,
+          "Unable to update order status. Please try again."
+        )
       );
     },
   });

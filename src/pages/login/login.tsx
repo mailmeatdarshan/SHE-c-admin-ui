@@ -14,6 +14,7 @@ import type { LoginCredentials } from "@/types"
 import { login, self, logout } from "@/http/api"
 import { useAuthStore } from "@/store"
 import { usePermission } from "@/hooks/usePermission"
+import { extractApiErrorMessage } from "@/lib/utils"
 import sheBanner from "@/assets/SHE.jpg"
 import logo from "@/assets/logo.jpg"
 
@@ -109,6 +110,12 @@ const LoginPage = () => {
 
         if (selfDataPromise.isError) {
           console.error("Failed to fetch /auth/self:", selfDataPromise.error)
+          setPermissionError(
+            extractApiErrorMessage(
+              selfDataPromise.error,
+              "Failed to verify your session. Please try again."
+            )
+          )
           setIsNavigating(false)
           return
         }
@@ -144,7 +151,10 @@ const LoginPage = () => {
   const errorMessage =
     permissionError ||
     (isError
-      ? error?.message || "Invalid credentials. Please verify your details."
+      ? extractApiErrorMessage(
+          error,
+          "Invalid credentials. Please verify your details."
+        )
       : null)
 
   if (isNavigating) {

@@ -42,15 +42,4 @@ export const buildInitialAttributes = (
   });
 };
 
-export const extractApiErrorMessage = (err: unknown, fallback: string) => {
-  const axiosErr = err as {
-    response?: { data?: { errors?: Array<{ msg: string }>; message?: string } };
-    message?: string;
-  };
-  return (
-    axiosErr.response?.data?.errors?.[0]?.msg ||
-    axiosErr.response?.data?.message ||
-    axiosErr.message ||
-    fallback
-  );
-};
+export { extractApiErrorMessage } from "@/lib/utils";
