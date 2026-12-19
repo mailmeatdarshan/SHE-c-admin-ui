@@ -6,6 +6,7 @@ import Users from "./pages/users/Users";
 import Products from "./pages/products/Products";
 import Orders from "./pages/orders/Orders";
 import SingleOrder from "./pages/orders/SingleOrder";
+import Promos from "./pages/promos/Promos";
 import Dashboard from "./layouts/Dashboard";
 import NonAuth from "./layouts/NonAuth";
 import Root from "./layouts/Root";
@@ -61,12 +62,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "promos",
-            element: (
-              <SectionPlaceholder
-                title="Promos"
-                description="Create seasonal offers, dealer rebates, and discount codes."
-              />
-            ),
+            element: <Promos />,
           },
           {
             path: "settings",

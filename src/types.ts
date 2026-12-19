@@ -216,3 +216,32 @@ export interface ChangeOrderStatusResponse {
   success: boolean;
   order: Order;
 }
+
+export type CouponType = "percentage" | "free_shipping";
+
+export interface Coupon {
+  _id: string;
+  title: string;
+  code: string;
+  type: CouponType;
+  discount: number;
+  minOrderValue: number;
+  isActive: boolean;
+  showOnStorefront: boolean;
+  validUpto: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateCouponData {
+  title: string;
+  code: string;
+  type: CouponType;
+  discount: number;
+  minOrderValue: number;
+  isActive: boolean;
+  showOnStorefront: boolean;
+  validUpto: string;
+}
+
+export type UpdateCouponData = Partial<CreateCouponData>;

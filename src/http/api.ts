@@ -18,6 +18,9 @@ import type {
   GetSingleOrderResponse,
   ChangeOrderStatusResponse,
   OrderStatus,
+  Coupon,
+  CreateCouponData,
+  UpdateCouponData,
 } from "@/types";
 
 export const AUTH_SERVICE = "/api/auth";
@@ -88,6 +91,32 @@ export const changeOrderStatus = (
   api.patch<ChangeOrderStatusResponse>(
     `${ORDER_SERVICE}/orders/change-status/${encodeURIComponent(orderId)}`,
     data
+  );
+
+// Coupons & Promos (Admin only)
+export const getCoupons = () =>
+  api.get<{ success: boolean; coupons: Coupon[] }>(`${ORDER_SERVICE}/coupons`);
+
+export const createCoupon = (data: CreateCouponData) =>
+  api.post<{ success: boolean; coupon: Coupon }>(
+    `${ORDER_SERVICE}/coupons`,
+    data
+  );
+
+export const updateCoupon = (couponId: string, data: UpdateCouponData) =>
+  api.patch<{ success: boolean; coupon: Coupon }>(
+    `${ORDER_SERVICE}/coupons/${encodeURIComponent(couponId)}`,
+    data
+  );
+
+export const deleteCoupon = (couponId: string) =>
+  api.delete<{ success: boolean; message: string; coupon: Coupon }>(
+    `${ORDER_SERVICE}/coupons/${encodeURIComponent(couponId)}`
+  );
+
+export const seedDefaultCoupons = () =>
+  api.post<{ success: boolean; seeded: number; coupons: Coupon[] }>(
+    `${ORDER_SERVICE}/coupons/seed-defaults`
   );
 
 export const loginRequest = login;
