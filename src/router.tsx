@@ -7,6 +7,7 @@ import Products from "./pages/products/Products";
 import Orders from "./pages/orders/Orders";
 import SingleOrder from "./pages/orders/SingleOrder";
 import Promos from "./pages/promos/Promos";
+import Analytics from "./pages/analytics/Analytics";
 import Dashboard from "./layouts/Dashboard";
 import NonAuth from "./layouts/NonAuth";
 import Root from "./layouts/Root";
@@ -53,12 +54,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "analytics",
-            element: (
-              <SectionPlaceholder
-                title="Analytics"
-                description="Sales trends, top-selling shades, and dealer performance."
-              />
-            ),
+            element: <Analytics />,
           },
           {
             path: "promos",
